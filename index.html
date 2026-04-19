@@ -390,6 +390,53 @@
     function restoreSelectedArch() { const checks = document.querySelectorAll('.arch-check:checked'); if(checks.length > 0 && confirm("استرجاع؟")) { SinbadVoice("استرجاع"); const ids = Array.from(checks).map(c => parseInt(c.dataset.idx)).sort((a,b)=>b-a); ids.forEach(idx => { let item = archive.splice(idx, 1)[0]; if(item.isSingleOrder) { let parentCust = customers.find(c => c.name === item.originalCustName); if(parentCust) parentCust.orders.push(item.orders[0]); else customers.push({name: item.originalCustName, section: item.section, orders: [item.orders[0]]}); } else { customers.push(item); } }); save(); renderArchive(); } }
     function toggleSelectAll(cls) { SinbadVoice("تحديد"); const checks = document.querySelectorAll('.' + cls); const all = Array.from(checks).every(c => c.checked); checks.forEach(c => c.checked = !all); }
     function searchGlobal() { const q = document.getElementById('mainSearch').value.toLowerCase(), res = document.getElementById('searchResults'); if(!q) { res.innerHTML = ""; return; } res.innerHTML = ""; customers.forEach((c, i) => { if(c.name.toLowerCase().includes(q)) res.innerHTML += `<div class="card" onclick="openCustomer(${i})">👤 ${c.name}</div>`; }); }
+
+
 </script>
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCsoyRsRDEhOIHAYTCjNxSOU1lbjUSpbvA",
+  authDomain: "ahmed-fe334.firebaseapp.com",
+  projectId: "ahmed-fe334",
+  storageBucket: "ahmed-fe334.firebasestorage.app",
+  messagingSenderId: "686527246374",
+  appId: "1:686527246374:web:07e519df9c955e8d31f6e7",
+  measurementId: "G-MLWLQ76YMW"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+    
 </body>
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyCsoyRsRDEhOIHAYTCjNxSOU1lbjUSpbvA",
+  authDomain: "ahmed-fe334.firebaseapp.com",
+  projectId: "ahmed-fe334",
+  storageBucket: "ahmed-fe334.firebasestorage.app",
+  messagingSenderId: "686527246374",
+  appId: "1:686527246374:web:07e519df9c955e8d31f6e7",
+  measurementId: "G-MLWLQ76YMW"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
+    
 </html>
