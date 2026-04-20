@@ -3,151 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>كافتيريا السندباد - قاعدة بيانات سحابية</title>
+    <title>كافتيريا السندباد - سحابي</title>
     <style>
-        :root {
-            --primary: #2c3e50; --accent: #e67e22; --success: #27ae60; --danger: #c0392b; --bg: #f4f4f9;
-        }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; overflow-x: hidden; }
-        header { 
-            background: var(--primary); color: white; padding: 15px; 
-            display: flex; justify-content: space-between; align-items: center;
-            position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
-        .lock-btn { font-size: 22px; cursor: pointer; background: none; border: none; color: white; order: 1; }
-        header span { order: 2; flex-grow: 1; text-align: center; font-weight: bold; }
-        .menu-btn { font-size: 24px; cursor: pointer; background: none; border: none; color: white; order: 3; }
-        .drawer {
-            position: fixed; top: 0; left: -280px; width: 280px; height: 100%;
-            background: white; z-index: 2000; transition: 0.3s; box-shadow: 5px 0 15px rgba(0,0,0,0.3);
-            padding: 20px; box-sizing: border-box; overflow-y: auto;
-        }
-        .drawer.active { left: 0; }
-        .drawer-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); z-index: 1500; display: none;
-        }
-        .drawer-item { padding: 15px; border-bottom: 1px solid #eee; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: bold; color: var(--primary); }
+        :root { --primary: #2c3e50; --accent: #e67e22; --success: #27ae60; --danger: #c0392b; --bg: #f4f4f9; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; }
+        header { background: var(--primary); color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
         .container { max-width: 800px; margin: auto; padding: 15px; padding-bottom: 80px; }
-        .page { display: none; animation: fadeIn 0.2s; }
+        .page { display: none; }
         .active-page { display: block; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .login-title { font-size: 2.5rem; margin-bottom: 5px; color: var(--primary); font-weight: bold; }
-        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
-        .btn { border: none; border-radius: 8px; padding: 10px 15px; cursor: pointer; font-weight: bold; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
-        .btn-add { background: var(--success); color: white; width: 100%; }
-        .btn-danger { background: var(--danger); color: white; }
-        .multi-control-bar { display: flex; gap: 8px; background: #eee; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
-        .scroll-container { display: flex; overflow-x: auto; gap: 10px; padding: 10px 0; scrollbar-width: none; }
-        .icon-box { background: #fff; border: 1px solid #eee; padding: 10px; border-radius: 12px; text-align: center; cursor: pointer; border-bottom: 3px solid #ddd; min-width: 80px; flex-shrink: 0; }
-        .list-scroll-area { max-height: 320px; overflow-y: auto; padding: 2px; }
-        .table-scroll-area { max-height: 280px; overflow-y: auto; border: 1px solid #eee; background: white; }
-        table { width: 100%; border-collapse: collapse; background: white; font-size: 0.85rem; }
+        input, select { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn { border: none; border-radius: 8px; padding: 10px 15px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 5px; }
+        .btn-add { background: var(--success); color: white; }
+        .card { background: #fff; border: 1px solid #eee; padding: 12px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary); display: flex; justify-content: space-around; padding: 10px; }
+        .nav-btn { background: none; border: none; color: white; font-size: 0.8rem; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; background: white; }
         th, td { border: 1px solid #eee; padding: 8px; text-align: center; }
-        .card { background: #fff; border: 1px solid #eee; padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .card-content { width: 100%; cursor: pointer; }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary); display: flex; justify-content: space-around; padding: 10px; z-index: 1000; }
-        .nav-btn { background: none; border: none; color: white; font-size: 0.8rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-        .nav-btn.active { color: var(--accent); }
-        .summary-box { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; margin-bottom: 10px; border: 1px dashed #fff; font-size: 0.9rem; }
-        .loading-overlay { position: fixed; top: 0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); z-index:5000; display:none; justify-content:center; align-items:center; font-weight:bold; }
+        #loading { position: fixed; top: 0; background: rgba(255,255,255,0.9); width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; z-index: 9999; font-weight: bold; }
     </style>
 </head>
 <body>
 
-<div id="loading" class="loading-overlay">جاري التحميل من القاعدة...</div>
+<div id="loading">جاري الاتصال بقاعدة البيانات...</div>
 
 <div id="loginPage" class="page active-page" style="text-align: center; padding-top: 80px;">
-    <div class="login-title">كافتيريا السندباد</div>
+    <h2>كافتيريا السندباد</h2>
     <div class="container">
         <input type="password" id="loginPass" placeholder="كلمة السر">
         <button class="btn btn-add" id="loginBtn">دخول</button>
     </div>
 </div>
 
-<div class="drawer-overlay" id="overlay"></div>
-<div class="drawer" id="drawer">
-    <h3 style="color: var(--accent);">🛠️ الأدوات</h3>
-    <div class="drawer-item" id="lockMenuItem">🔒 قفل التطبيق</div>
-</div>
-
 <div id="mainApp" style="display: none;">
     <header>
-        <button id="headerLockBtn" class="lock-btn">🔒</button>
-        <span>كافتيريا السندباد</span>
-        <button class="menu-btn" id="openDrawerBtn">☰</button>
+        <button onclick="location.reload()" style="background:none; border:none; color:white; cursor:pointer;">🔒 خروج</button>
+        <span>السندباد (أونلاين)</span>
+        <div style="width: 30px;"></div>
     </header>
 
     <div class="container">
-        <div id="homePage" class="page">
-            <input type="text" id="mainSearch" placeholder="🔍 ابحث عن زبون...">
-            <div id="searchResults" class="list-scroll-area"></div>
-            <div style="background:#8e44ad; color:white; padding:25px; border-radius:15px; text-align:center; margin-bottom:15px; cursor:pointer;" onclick="app.openSection('yomya')"> ☀️ قسم اليوميات</div>
-            <div style="background:#3498db; color:white; padding:25px; border-radius:15px; text-align:center; margin-bottom:15px; cursor:pointer;" onclick="app.openSection('yom')"> 🔄 الاسبوع </div>
-            <div style="background:#16a085; color:white; padding:25px; border-radius:15px; text-align:center; margin-bottom:15px; cursor:pointer;" onclick="app.openSection('osboa')"> 📅 حساب القديم</div>
+        <div id="homePage" class="page active-page">
+            <div style="background:#8e44ad; color:white; padding:20px; border-radius:10px; text-align:center; margin-bottom:10px;" onclick="window.app.openSection('yomya')">قسم اليوميات</div>
+            <div style="background:#3498db; color:white; padding:20px; border-radius:10px; text-align:center; margin-bottom:10px;" onclick="window.app.openSection('yom')">قسم الأسبوع</div>
+            <div style="background:#16a085; color:white; padding:20px; border-radius:10px; text-align:center;" onclick="window.app.openSection('osboa')">الحساب القديم</div>
         </div>
 
         <div id="sectionListPage" class="page">
             <h3 id="sectionTitle"></h3>
-            <div id="customerList" class="list-scroll-area"></div>
+            <div id="customerList"></div>
         </div>
 
         <div id="orderPage" class="page">
-            <h3 id="activeCustName" style="color: var(--accent); text-align: center;"></h3>
-            <div style="background: white; padding: 15px; border-radius: 12px; border: 1px solid #ddd;">
-                <select id="staffSelect"><option>أحمد</option><option>عبده</option></select>
-                <div style="display: flex; gap: 8px;">
-                    <input type="text" id="itemName" placeholder="المشروب">
-                    <input type="number" id="itemPrice" placeholder="السعر">
-                </div>
-                <div class="scroll-container">
-                    <div class="icon-box" onclick="app.quickAdd('شاي',10)"><span>🍵</span><small>شاي</small></div>
-                    <div class="icon-box" onclick="app.quickAdd('قهوة',20)"><span>☕</span><small>قهوة</small></div>
-                    <div class="icon-box" onclick="app.quickAdd('بيبسي',20)"><span>🥫</span><small>بيبسي</small></div>
-                </div>
-                <button class="btn btn-add" id="addOrderBtn">➕ إضافة للجدول</button>
-            </div>
-
-            <div class="table-scroll-area" style="margin-top:15px;">
+            <h3 id="activeCustName"></h3>
+            <input type="text" id="itemName" placeholder="المشروب">
+            <input type="number" id="itemPrice" placeholder="السعر">
+            <button class="btn btn-add" id="addOrderBtn">➕ إضافة الطلب</button>
+            <div style="margin-top:15px; overflow-x:auto;">
                 <table>
-                    <thead><tr><th>الطلب</th><th>السعر</th><th>الوقت</th></tr></thead>
+                    <thead><tr><th>الطلب</th><th>السعر</th></tr></thead>
                     <tbody id="orderBody"></tbody>
                 </table>
             </div>
-
-            <div style="background:var(--primary); color:white; padding:15px; border-radius:10px; margin-top:15px; text-align:center;">
-                <h3>المتبقي: <span id="grandTotal">0</span> ج.م</h3>
-                <button class="btn btn-add" style="background:var(--success);" id="archiveBtn">✅ ترحيل للأرشيف</button>
-            </div>
-        </div>
-
-        <div id="archivePage" class="page">
-            <h3>📦 الأرشيف</h3>
-            <div id="archiveList" class="list-scroll-area"></div>
+            <h3 style="text-align:center;">الإجمالي: <span id="grandTotal">0</span> ج.م</h3>
         </div>
 
         <div id="addCustomerPage" class="page">
-            <h3>👤 إضافة زبون</h3>
+            <h3>👤 إضافة زبون جديد</h3>
             <input type="text" id="newCustName" placeholder="اسم الزبون">
             <select id="newCustSec">
                 <option value="yomya">اليوميات</option>
-                <option value="yom">الاسبوع</option>
-                <option value="osboa">الحساب القديم</option>
+                <option value="yom">الأسبوع</option>
+                <option value="osboa">القديم</option>
             </select>
-            <button class="btn btn-add" id="saveCustBtn">حفظ</button>
+            <button class="btn btn-add" id="saveCustBtn">حفظ البيانات</button>
         </div>
     </div>
 
     <div class="bottom-nav">
-        <button class="nav-btn" onclick="app.showPage('homePage')">🏠<br>الرئيسية</button>
-        <button class="nav-btn" onclick="app.showPage('addCustomerPage')">➕<br>إضافة</button>
-        <button class="nav-btn" onclick="app.showPage('archivePage')">📦<br>الأرشيف</button>
+        <button class="nav-btn" onclick="window.app.showPage('homePage')">🏠 الرئيسية</button>
+        <button class="nav-btn" onclick="window.app.showPage('addCustomerPage')">➕ إضافة زبون</button>
     </div>
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBl-1LYbqND1K4Gw6O5v0tBcMoH6rcHROA",
@@ -159,157 +99,101 @@
         appId: "1:622480027571:web:cd429594a6f2796e41e5c6"
     };
 
-    const firebaseApp = initializeApp(firebaseConfig);
-    const db = getDatabase(firebaseApp);
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getDatabase(fbApp);
 
-    // الحالة العامة للتطبيق
-    let state = {
-        customers: [],
-        archive: [],
-        activeIdx: null,
-        currentSec: ''
-    };
+    let customers = [];
+    let activeIdx = null;
+    let currentSec = '';
 
-    // دوال النظام
     const app = {
-        showLoading: (show) => document.getElementById('loading').style.display = show ? 'flex' : 'none',
-
-        fetchData: () => {
-            app.showLoading(true);
-            onValue(ref(db, 'data/'), (snapshot) => {
-                const data = snapshot.val();
-                if (data) {
-                    state.customers = data.customers || [];
-                    state.archive = data.archive || [];
-                    app.renderCustomers();
-                    app.renderArchive();
-                }
-                app.showLoading(false);
-            });
-        },
-
-        saveData: async () => {
-            await set(ref(db, 'data/'), {
-                customers: state.customers,
-                archive: state.archive
-            });
-        },
-
         showPage: (id) => {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
             document.getElementById(id).classList.add('active-page');
-            app.closeDrawer();
         },
-
         openSection: (sec) => {
-            state.currentSec = sec;
+            currentSec = sec;
             app.showPage('sectionListPage');
-            document.getElementById('sectionTitle').innerText = "قسم " + (sec==='yomya'?'اليوميات':sec==='yom'?'الاسبوع':'القديم');
+            document.getElementById('sectionTitle').innerText = "قسم " + sec;
             app.renderCustomers();
         },
-
         renderCustomers: () => {
             const list = document.getElementById('customerList');
             list.innerHTML = "";
-            state.customers.forEach((c, i) => {
-                if (c.section === state.currentSec) {
-                    list.innerHTML += `<div class="card" onclick="window.app.openCustomer(${i})">👤 ${c.name}</div>`;
+            customers.forEach((c, i) => {
+                if (c.section === currentSec) {
+                    const div = document.createElement('div');
+                    div.className = 'card';
+                    div.innerText = "👤 " + c.name;
+                    div.onclick = () => app.openCustomer(i);
+                    list.appendChild(div);
                 }
             });
         },
-
         openCustomer: (i) => {
-            state.activeIdx = i;
+            activeIdx = i;
             app.showPage('orderPage');
-            document.getElementById('activeCustName').innerText = state.customers[i].name;
+            document.getElementById('activeCustName').innerText = customers[i].name;
             app.renderOrders();
         },
-
-        addOrder: async () => {
-            const n = document.getElementById('itemName').value;
-            const p = parseFloat(document.getElementById('itemPrice').value);
-            if (!n || isNaN(p)) return;
-            
-            if (!state.customers[state.activeIdx].orders) state.customers[state.activeIdx].orders = [];
-            
-            state.customers[state.activeIdx].orders.push({
-                name: n, price: p, staff: document.getElementById('staffSelect').value,
-                time: new Date().toLocaleTimeString('ar-EG')
-            });
-            await app.saveData();
-            app.renderOrders();
-            document.getElementById('itemName').value = "";
-            document.getElementById('itemPrice').value = "";
-        },
-
         renderOrders: () => {
-            const b = document.getElementById('orderBody'); b.innerHTML = "";
+            const b = document.getElementById('orderBody');
+            b.innerHTML = "";
             let total = 0;
-            const orders = state.customers[state.activeIdx].orders || [];
+            const orders = customers[activeIdx].orders || [];
             orders.forEach(o => {
-                total += o.price;
-                b.innerHTML += `<tr><td>${o.name}</td><td>${o.price}</td><td>${o.time}</td></tr>`;
+                total += parseFloat(o.price);
+                b.innerHTML += `<tr><td>${o.name}</td><td>${o.price}</td></tr>`;
             });
             document.getElementById('grandTotal').innerText = total;
         },
-
-        archiveCust: async () => {
-            if (confirm("ترحيل للأرشيف؟")) {
-                let c = state.customers.splice(state.activeIdx, 1)[0];
-                c.archivedAt = new Date().toLocaleString('ar-EG');
-                state.archive.push(c);
-                await app.saveData();
-                app.showPage('homePage');
-            }
-        },
-
-        renderArchive: () => {
-            const list = document.getElementById('archiveList'); list.innerHTML = "";
-            state.archive.forEach(a => {
-                list.innerHTML += `<div class="card">👤 ${a.name} - بتوقيت ${a.archivedAt}</div>`;
-            });
-        },
-
-        quickAdd: (n, p) => {
-            document.getElementById('itemName').value = n;
-            document.getElementById('itemPrice').value = p;
-        },
-
-        closeDrawer: () => {
-            document.getElementById('drawer').classList.remove('active');
-            document.getElementById('overlay').style.display = 'none';
+        saveToDB: () => {
+            set(ref(db, 'sindbad_data/'), { customers });
         }
     };
 
-    // ربط الدوال بالنافذة لتعمل من الـ HTML
     window.app = app;
 
-    // الأحداث (Events)
+    // تحميل البيانات لأول مرة
+    onValue(ref(db, 'sindbad_data/'), (snapshot) => {
+        const data = snapshot.val();
+        if (data && data.customers) {
+            customers = data.customers;
+        }
+        document.getElementById('loading').style.display = 'none';
+        console.log("تم مزامنة البيانات من Firebase");
+    });
+
+    // أحداث الأزرار
     document.getElementById('loginBtn').onclick = () => {
         if (document.getElementById('loginPass').value === "123") {
             document.getElementById('loginPage').style.display = 'none';
             document.getElementById('mainApp').style.display = 'block';
-            app.fetchData();
-        } else alert("خطأ");
+            app.showPage('homePage');
+        } else { alert("كلمة السر خطأ"); }
     };
 
-    document.getElementById('openDrawerBtn').onclick = () => {
-        document.getElementById('drawer').classList.add('active');
-        document.getElementById('overlay').style.display = 'block';
-    };
-
-    document.getElementById('overlay').onclick = app.closeDrawer;
-    document.getElementById('addOrderBtn').onclick = app.addOrder;
-    document.getElementById('archiveBtn').onclick = app.archiveCust;
-    document.getElementById('headerLockBtn').onclick = () => location.reload();
-
-    document.getElementById('saveCustBtn').onclick = async () => {
+    document.getElementById('saveCustBtn').onclick = () => {
         const name = document.getElementById('newCustName').value;
         const sec = document.getElementById('newCustSec').value;
         if (name) {
-            state.customers.push({ name: name, section: sec, orders: [] });
-            await app.saveData();
+            customers.push({ name, section: sec, orders: [] });
+            app.saveToDB();
             app.showPage('homePage');
+            document.getElementById('newCustName').value = "";
+        }
+    };
+
+    document.getElementById('addOrderBtn').onclick = () => {
+        const name = document.getElementById('itemName').value;
+        const price = document.getElementById('itemPrice').value;
+        if (name && price) {
+            if (!customers[activeIdx].orders) customers[activeIdx].orders = [];
+            customers[activeIdx].orders.push({ name, price });
+            app.saveToDB();
+            app.renderOrders();
+            document.getElementById('itemName').value = "";
+            document.getElementById('itemPrice').value = "";
         }
     };
 </script>
